@@ -233,7 +233,18 @@ app.post("/tts", requireLicenseToken, async (req, res) => {
   }
 });
 
+
+app.get("/app-update", async (req, res) => {
+  try {
+    const snap = await db.collection("app_config").doc("latest").get();
+    if (!snap.exists) return res.json({ ok: true, latestVersionCode: 1 });
+    return res.json({ ok: true, ...snap.data() });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: "update_check_failed" });
+  }
+});
 app.listen(PORT, () => {
   console.log(`RRAi-Proxy running on http://localhost:${PORT}`);
 });
+
 
